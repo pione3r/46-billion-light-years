@@ -2,7 +2,9 @@
 
 우주선을 직접 몰고 지구 궤도에서 관측 가능한 우주의 끝까지 가는 비행 시뮬레이터입니다. 브라우저에서 바로 실행되며, 외부 라이브러리 없이 WebGL2로 만들었습니다.
 
-**[바로 플레이하기](https://pione3r.github.io/46-billion-light-years/)**
+**[바로 플레이하기 / Play now](https://pione3r.github.io/46-billion-light-years/)**
+
+> Fly a spaceship from Earth orbit to the edge of the observable universe. It runs in the browser with plain WebGL2, no install and no dependencies. Star and galaxy positions come from real survey catalogs. The interface is in Korean; press **N** to follow the guided route through 16 stops.
 
 ![토성에 도착한 탐사선 한끝호](screenshots/saturn.webp)
 
@@ -58,6 +60,8 @@ WebGL2를 지원하는 데스크톱 브라우저에서 실행되며, macOS의 �
 
 ## 자료 출처와 라이선스
 
+게임 코드는 [MIT 라이선스](LICENSE)입니다. `assets/`의 사진과 관측 목록에는 MIT가 아니라 아래 원본의 조건이 적용됩니다.
+
 | 자료 | 출처 | 라이선스 |
 |---|---|---|
 | 태양, 행성, 달 사진 | [Solar System Scope](https://www.solarsystemscope.com/textures/) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
@@ -87,3 +91,5 @@ node --test test/flight.test.js   # 궤도, 우주론 계산, 자동 항행 검�
 | `tools/build_data.py` | 원본 사진과 관측 목록을 `assets/`의 형식으로 변환 |
 
 `index.html`을 더블클릭해 열면 브라우저가 이미지 파일을 WebGL에 쓰지 못하게 막습니다. 그래서 사진과 목록을 base64로 담은 `.js` 파일로 저장해 두었습니다.
+
+재미있게 플레이했다면 이 페이지 오른쪽 위의 Star를 눌러 주세요.
