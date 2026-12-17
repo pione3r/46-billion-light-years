@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>462억 광년</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="view" aria-label="우주선에서 본 우주"></canvas>
+<canvas id="hud" aria-hidden="true"></canvas>
+
+<div id="panel" hidden>
+  <section id="here" aria-live="polite"><h2></h2><p class="light"></p><p class="text"></p></section>
+  <section id="speed"><p class="value"><b>0</b><span></span></p><p class="rel"></p><div class="throttle" aria-hidden="true"><i></i><u></u></div><p class="mode"></p></section>
+  <section id="target"><p class="name"></p><p class="dist"></p><p class="act"></p></section>
+  <nav id="ruler" aria-label="지구에서 잰 거리. 장소를 누르면 그곳으로 향합니다"></nav>
+</div>
+<div id="toast" role="status"></div>
+
+<div id="title" class="screen">
+  <div class="head"><h1>462억 광년</h1><p>지구에서 관측할 수 있는 우주의 끝까지 거리입니다. 탐사선 한끝호를 몰고 직접 가 보세요.</p></div>
+  <div class="foot"><div class="go"><button id="go" type="button" disabled>준비 중</button><button id="resume" type="button" class="plain" hidden>지난 자리에서 이어서 비행</button></div><p id="load"></p></div>
+</div>
+
+<dialog id="chart"><header><h2>항로도</h2><input id="find" type="search" placeholder="이름으로 찾기" aria-label="목적지 찾기" autocomplete="off"><button type="button" class="plain" data-close>닫기</button></header><div class="cols"></div><p class="none" hidden>찾는 이름이 항로도에 없습니다. 다른 이름으로 찾아보세요.</p></dialog>
+
+<dialog id="menu">
+  <header><h2>비행 일시 정지</h2><button type="button" class="plain" data-close>비행 계속</button></header>
+  <div class="two">
+    <section><h3>조작</h3><dl id="keys"></dl></section>
+    <section><h3>설정</h3>
+      <label>소리 크기<input id="vol" type="range" min="0" max="1" step="0.05"></label>
+      <label>화질<select id="qual"><option value="auto">자동</option><option value="1">높음</option><option value="0.72">보통</option><option value="0.5">낮음</option></select></label>
+      <label class="check"><input id="inv" type="checkbox">위아래 조종 반대로</label>
+      <label class="check"><input id="names" type="checkbox">천체 이름 표시</label>
+      <button type="button" class="plain" id="home">지구 궤도에서 다시 시작</button>
+      <h3>실제와 다른 점</h3>
+      <p>빛보다 빠른 항행은 상상입니다. 먼 우주는 지금 지구에 닿는 빛에 담긴 모습 그대로 펼쳤습니다. 태양과 별은 필터를 끼고 보는 것처럼 어둡게 그렸습니다. 성운과 은하의 세부, 외계 행성의 겉모습, 블랙홀 둘레의 원반은 관측값을 참고해 그린 상상도입니다. 목성과 토성의 위성 위치는 어림값입니다. 트리톤 북반구처럼 탐사선이 찍지 못한 곳은 주변 모습을 바탕으로 채웠습니다. 관측 한계까지 거리는 플랑크 위성의 2018년 관측값으로 계산한 462억 광년이며, 465억 광년으로 소개하는 자료도 많습니다. 관측 목록이 비는 먼 은하와 별은 통계에 맞춰 만들어 채웠습니다.</p>
+      <h3>자료 출처</h3>
+      <p class="credit">행성 사진: Solar System Scope (CC BY 4.0)<br>별: HYG Database 4.1 (CC BY-SA 4.0)<br>은하: 2MASS Redshift Survey (Huchra 외, 2012)<br>먼 은하와 퀘이사: Sloan Digital Sky Survey DR18<br>달 지형: NASA LRO, Scientific Visualization Studio<br>위성 지도: USGS Astrogeology, NASA</p>
+    </section>
+  </div>
+</dialog>
+
+<div id="fail" class="screen" hidden><h1>우주를 그리지 못했습니다</h1><p></p></div>
+
+<script src="js/universe.js"></script>
+<script src="js/flight.js"></script>
+<script src="js/places.js"></script>
+<script src="js/gl.js"></script>
+<script src="js/shaders.js"></script>
+<script src="js/ship-model.js"></script>
+<script src="js/render.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
