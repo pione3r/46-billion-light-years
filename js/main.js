@@ -127,13 +127,12 @@
   let dead = false; function fail(e) { if (dead) return; dead = true; $('#fail').hidden = false; $('#fail p').textContent = e.message; $('#title').hidden = true; $('#panel').hidden = true; }
 
   // ---------- 시작 ----------
-  const script = (src) => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = () => { s.remove(); ok(); }; s.onerror = () => no(new Error(`${src} 파일이 없습니다. 폴더를 통째로 옮겼는지 확인하세요.`)); document.head.append(s); });
   function launch(h) { A.start(); A.setVolume(opt.vol); if (h) restore(h); st.flying = true; $('#title').classList.add('off'); $('#panel').hidden = false; setTimeout(() => { $('#title').hidden = true; }, 1200); if (!h) { st.target = U.byId.moon; UI.toast('마우스를 끌어 기수를 돌리고 W로 속도를 올리세요. J를 누르면 달까지 자동으로 갑니다.', 9000); } document.activeElement.blur(); }
   (async function boot() {
     const say = (t) => { $('#load').textContent = t; };
     try {
       await document.fonts.ready; R.onError = (t) => UI.toast(t, 6000); R.quality = opt.qual === 'auto' ? 1 : +opt.qual; await R.init(view, say); reset(); R.preload(U.byId.earth); R.preload(U.byId.sun); R.preload(U.byId.moon);
-      say('별 10만 개와 은하 17만 개 배치'); let i = 0; for (const f of ['stars', 'galaxies', 'sdss_gal', 'sdss_qso', 'wall', 'web']) { await script(`assets/cat/${f}.js`); i++; } void i; R.catalogs(root.DATA); root.DATA = {}; starTargets();
+      say('별 10만 개와 은하 17만 개 배치'); let i = 0; for (const f of ['stars', 'galaxies', 'sdss_gal', 'sdss_qso', 'wall', 'web']) { await R.script(`assets/cat/${f}.js`); i++; } void i; R.catalogs(root.DATA); root.DATA = {}; starTargets();
       UI.init({ go }); say('지구 사진 여는 중'); const t0 = performance.now(); while (!R.ready('earth_day', 'earth_clouds', 'earth_night') && performance.now() - t0 < 15000) { R.upload(); await new Promise((r) => setTimeout(r, 30)); }
     } catch (e) { fail(e); throw e; }
     view.addEventListener('webglcontextlost', (e) => { e.preventDefault(); save(); fail(new Error('그래픽 장치가 초기화되었습니다. 새로 고침하면 마지막 자리에서 이어서 비행할 수 있습니다.')); });

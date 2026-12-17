@@ -15,6 +15,9 @@
 
   // ---------- 사진 불러오기 ----------
   const tex = {}, queue = [];
+  // 온라인에서는 일시적인 오류가 날 수 있어 두 번까지 다시 받는다
+  const online = location.protocol !== 'file:', lost = (src) => (online ? `${src} 파일을 받지 못했습니다.` : `${src} 파일이 없습니다.`);
+  R.script = (src, left = online ? 2 : 0) => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = () => { s.remove(); ok(); }; s.onerror = () => { s.remove(); if (left) setTimeout(() => R.script(src, left - 1).then(ok, no), left === 2 ? 800 : 3000); else no(new Error(`${lost(src)} ${online ? '인터넷 연결을 확인하고 새로 고침하세요.' : '폴더를 통째로 옮겼는지 확인하세요.'}`)); }; document.head.append(s); });
   root.TEXTURE = async (name, url) => {
     const t = tex[name];
     try {
@@ -26,7 +29,7 @@
   R.texture = function (name) {
     if (!name) return null;
     let t = tex[name];
-    if (!t) { t = tex[name] = { state: 'loading', gl: null }; const s = document.createElement('script'); s.src = `assets/tex/${name}.js`; s.onload = () => s.remove(); s.onerror = () => { t.state = 'failed'; R.onError && R.onError(`assets/tex/${name}.js 파일이 없습니다. 단색으로 표시합니다.`); }; document.head.append(s); }
+    if (!t) { t = tex[name] = { state: 'loading', gl: null }; const src = `assets/tex/${name}.js`; R.script(src).catch(() => { t.state = 'failed'; R.onError && R.onError(`${lost(src)} 단색으로 표시합니다.`); }); }
     t.used = performance.now();
     return t.gl;
   };
