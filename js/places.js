@@ -1,7 +1,7 @@
 // 목적지 해설과 안내 항로, 별 이름
 (function (root) {
   'use strict';
-  const S = (root.S = root.S || {});
+  const S = (root.S = root.S || {}), { T, EN } = S, en = S.lang === 'en';
   // guess: 겉모습이 알려지지 않아 상상으로 그린 곳
   const TEXT = {
     sun: '표면 온도는 약 5,500도다. 여기서 나온 빛이 지구에 닿기까지 8분 20초가 걸린다.',
@@ -60,19 +60,23 @@
     edge: '지구에 빛이 닿을 수 있는 가장 먼 곳이다. 이 너머에도 우주는 이어지지만, 그곳에서 떠난 빛은 아직 지구에 오지 못했다.',
   };
   for (const [k, look] of Object.entries({ b: '별에 가장 가까워 매우 뜨겁다.', c: '대기가 거의 없는 것으로 보인다.', d: '지구보다 작고 물이 남아 있기 어려운 거리에 있다.', f: '표면이 얼어 있을 가능성이 크다.', g: '일곱 행성 가운데 가장 크다.', h: '가장 바깥을 도는 추운 행성이다.' })) TEXT['trappist' + k] = look;
+  if (en) Object.assign(TEXT, EN.TEXT);
+  // 고른 언어의 이름을 쓰고, 다른 언어 이름은 항로도 검색에 쓴다
+  for (const id in EN.NAMES) { const o = S.U.byId[id]; if (o) [o.name, o.alt] = en ? [EN.NAMES[id], o.name] : [o.name, EN.NAMES[id]]; }
 
   const GROUPS = [
-    ['태양계', ['sun', 'mercury', 'venus', 'earth', 'moon', 'mars', 'jupiter', 'io', 'europa', 'ganymede', 'callisto', 'saturn', 'enceladus', 'titan', 'uranus', 'neptune', 'triton', 'pluto', 'charon']],
-    ['별과 외계 행성', ['proxima', 'alphacen', 'sirius', 'vega', 'trappist', 'trappistb', 'trappistc', 'trappistd', 'trappiste', 'trappistf', 'trappistg', 'trappisth', 'polaris', 'antares', 'betelgeuse', 'rigel']],
-    ['우리은하', ['helix', 'orion', 'eagle', 'crab', 'carina', 'sgra', 'milkyway']],
-    ['이웃 은하', ['lmc', 'smc', 'm31', 'm33', 'm81', 'cena', 'm51', 'm104', 'virgo', 'm87', 'm87bh']],
-    ['먼 우주', ['coma', 'wall', 'ton618', 'gnz11', 'momz14', 'cmb', 'edge']],
+    [T('태양계', 'Solar System'), ['sun', 'mercury', 'venus', 'earth', 'moon', 'mars', 'jupiter', 'io', 'europa', 'ganymede', 'callisto', 'saturn', 'enceladus', 'titan', 'uranus', 'neptune', 'triton', 'pluto', 'charon']],
+    [T('별과 외계 행성', 'Stars and exoplanets'), ['proxima', 'alphacen', 'sirius', 'vega', 'trappist', 'trappistb', 'trappistc', 'trappistd', 'trappiste', 'trappistf', 'trappistg', 'trappisth', 'polaris', 'antares', 'betelgeuse', 'rigel']],
+    [T('우리은하', 'Milky Way'), ['helix', 'orion', 'eagle', 'crab', 'carina', 'sgra', 'milkyway']],
+    [T('이웃 은하', 'Nearby galaxies'), ['lmc', 'smc', 'm31', 'm33', 'm81', 'cena', 'm51', 'm104', 'virgo', 'm87', 'm87bh']],
+    [T('먼 우주', 'Deep universe'), ['coma', 'wall', 'ton618', 'gnz11', 'momz14', 'cmb', 'edge']],
   ];
   const TOUR = ['moon', 'mars', 'jupiter', 'saturn', 'pluto', 'trappiste', 'orion', 'sgra', 'milkyway', 'm31', 'm87bh', 'wall', 'ton618', 'momz14', 'cmb', 'edge'];
   // 눈금에 적는 곳
-  const RULER = [['moon', '달'], ['sun', '태양'], ['pluto', '명왕성'], ['proxima', '가장 가까운 별'], ['orion', '오리온 대성운'], ['sgra', '은하 중심'], ['m31', '안드로메다'], ['m87', '처녀자리'], ['wall', '슬론 장성'], ['edge', '관측 한계']];
+  const RULER = [['moon', T('달', 'Moon')], ['sun', T('태양', 'Sun')], ['pluto', T('명왕성', 'Pluto')], ['proxima', T('가장 가까운 별', 'Nearest star')], ['orion', T('오리온 대성운', 'Orion Nebula')], ['sgra', T('은하 중심', 'Galactic center')], ['m31', T('안드로메다', 'Andromeda')], ['m87', T('처녀자리', 'Virgo')], ['wall', T('슬론 장성', 'Sloan Great Wall')], ['edge', T('관측 한계', 'Cosmic Horizon')]];
   // 별 목록(HYG)의 이름 -> [한국어 이름, 목적지 아이디, 온도]
   const STARS = { 'Proxima Centauri': ['프록시마 센타우리', 'proxima', 3040], 'Rigil Kentaurus': ['센타우루스자리 알파', 'alphacen', 5790], Sirius: ['시리우스', 'sirius', 9940], Vega: ['베가(직녀성)', 'vega', 9600], Polaris: ['북극성', 'polaris', 6000], Antares: ['안타레스', 'antares', 3660], Betelgeuse: ['베텔게우스', 'betelgeuse', 3600], Rigel: ['리겔', 'rigel', 12100] };
   const KO = { Altair: '알타이르(견우성)', Deneb: '데네브', Arcturus: '아르크투루스', Capella: '카펠라', Procyon: '프로키온', Aldebaran: '알데바란', Spica: '스피카', Pollux: '폴룩스', Castor: '카스토르', Fomalhaut: '포말하우트', Regulus: '레굴루스', Canopus: '카노푸스', Achernar: '아케르나르', Hadar: '하다르', Acrux: '아크룩스', Mimosa: '미모사', Gacrux: '가크룩스', Bellatrix: '벨라트릭스', Alnilam: '알닐람', Alnitak: '알니타크', Mintaka: '민타카', Saiph: '사이프', Alcyone: '알키오네', Algol: '알골', Mirfak: '미르파크', Dubhe: '두베', Merak: '메라크', Phecda: '페크다', Megrez: '메그레즈', Alioth: '알리오츠', Mizar: '미자르', Alkaid: '알카이드', Albireo: '알비레오', Sadr: '사드르', Mira: '미라', Denebola: '데네볼라', Adhara: '아다라', Shaula: '샤울라', Kochab: '코카브', Thuban: '투반', Alpheratz: '알페라츠', Mirach: '미라크', Schedar: '셰다르', Hamal: '하말', Baekdu: '백두', "Barnard's Star": '바너드별', 'Wolf 359': '볼프 359', 'Lalande 21185': '랄랑드 21185', 'Tau Cet': '고래자리 타우', Ran: '에리다누스자리 엡실론', Toliman: '톨리만' };
+  if (en) { for (const k in STARS) STARS[k][0] = EN.NAMES[STARS[k][1]]; for (const k in KO) KO[k] = { 'Tau Cet': 'Tau Ceti', Ran: 'Epsilon Eridani', Toliman: 'Alpha Centauri B' }[k] || k; }
   S.Places = { TEXT, GROUPS, TOUR, RULER, STARS, KO };
 })(globalThis);

@@ -7,8 +7,8 @@
 
   G.init = function (canvas) {
     gl = G.gl = canvas.getContext('webgl2', { antialias: false, alpha: false, depth: false, stencil: false, powerPreference: 'high-performance', preserveDrawingBuffer: false });
-    if (!gl) throw new Error('이 브라우저는 WebGL2를 지원하지 않습니다.');
-    if (!gl.getExtension('EXT_color_buffer_float')) throw new Error('이 그래픽 장치는 HDR 렌더링을 지원하지 않습니다.');
+    if (!gl) throw new Error(S.T('이 브라우저는 WebGL2를 지원하지 않습니다.', 'This browser does not support WebGL2.'));
+    if (!gl.getExtension('EXT_color_buffer_float')) throw new Error(S.T('이 그래픽 장치는 HDR 렌더링을 지원하지 않습니다.', 'This graphics device does not support HDR rendering.'));
     gl.getExtension('OES_texture_float_linear');
     G.aniso = gl.getExtension('EXT_texture_filter_anisotropic');
     G.empty = gl.createVertexArray();
@@ -25,7 +25,7 @@
     };
     const p = gl.createProgram(), v = sh(gl.VERTEX_SHADER, vs), f = sh(gl.FRAGMENT_SHADER, fs);
     gl.attachShader(p, v); gl.attachShader(p, f); gl.linkProgram(p);
-    if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(`셰이더 ${name}: ${gl.getShaderInfoLog(v) || ''}${gl.getShaderInfoLog(f) || ''}${gl.getProgramInfoLog(p) || ''}`);
+    if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(`${S.T('셰이더', 'Shader')} ${name}: ${gl.getShaderInfoLog(v) || ''}${gl.getShaderInfoLog(f) || ''}${gl.getProgramInfoLog(p) || ''}`);
     const u = {}, n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); let unit = 0;
     for (let i = 0; i < n; i++) {
       const a = gl.getActiveUniform(p, i), key = a.name.replace('[0]', ''), loc = gl.getUniformLocation(p, a.name);
@@ -89,7 +89,7 @@
     gl.bindFramebuffer(gl.FRAMEBUFFER, f);
     gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.RENDERBUFFER, c);
     gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, d);
-    if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE) throw new Error('화면 버퍼를 만들지 못했습니다.');
+    if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE) throw new Error(S.T('화면 버퍼를 만들지 못했습니다.', 'Could not create a screen buffer.'));
     return { f, w, h, c, d, free() { gl.deleteFramebuffer(f); gl.deleteRenderbuffer(c); gl.deleteRenderbuffer(d); } };
   };
   G.freeFbo = (o) => { if (o) { gl.deleteFramebuffer(o.f); gl.deleteTexture(o.tex); } };

@@ -16,20 +16,20 @@
   // ---------- 사진 불러오기 ----------
   const tex = {}, queue = [];
   // 온라인에서는 일시적인 오류가 날 수 있어 두 번까지 다시 받는다
-  const online = location.protocol !== 'file:', lost = (src) => (online ? `${src} 파일을 받지 못했습니다.` : `${src} 파일이 없습니다.`);
-  R.script = (src, left = online ? 2 : 0) => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = () => { s.remove(); ok(); }; s.onerror = () => { s.remove(); if (left) setTimeout(() => R.script(src, left - 1).then(ok, no), left === 2 ? 800 : 3000); else no(new Error(`${lost(src)} ${online ? '인터넷 연결을 확인하고 새로 고침하세요.' : '폴더를 통째로 옮겼는지 확인하세요.'}`)); }; document.head.append(s); });
+  const online = location.protocol !== 'file:', lost = (src) => (online ? S.T(`${src} 파일을 받지 못했습니다.`, `Could not download ${src}.`) : S.T(`${src} 파일이 없습니다.`, `${src} is missing.`));
+  R.script = (src, left = online ? 2 : 0) => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = () => { s.remove(); ok(); }; s.onerror = () => { s.remove(); if (left) setTimeout(() => R.script(src, left - 1).then(ok, no), left === 2 ? 800 : 3000); else no(new Error(`${lost(src)} ${online ? S.T('인터넷 연결을 확인하고 새로 고침하세요.', 'Check your connection and reload the page.') : S.T('폴더를 통째로 옮겼는지 확인하세요.', 'Make sure you copied the whole folder.')}`)); }; document.head.append(s); });
   root.TEXTURE = async (name, url) => {
     const t = tex[name];
     try {
       const im = new Image(); im.src = url; await im.decode();
       const bmp = await createImageBitmap(im, { colorSpaceConversion: 'none', premultiplyAlpha: 'none' });
       queue.push(() => { t.gl = G.imageTexture(bmp, { srgb: name !== 'moon_normal', clamp: name === 'saturn_ring' }); bmp.close(); t.state = 'ready'; });
-    } catch (e) { t.state = 'failed'; R.onError && R.onError(`${name} 사진을 열지 못했습니다. 단색으로 표시합니다.`); }
+    } catch (e) { t.state = 'failed'; R.onError && R.onError(S.T(`${name} 사진을 열지 못했습니다. 단색으로 표시합니다.`, `Could not open the ${name} image. Showing a plain color instead.`)); }
   };
   R.texture = function (name) {
     if (!name) return null;
     let t = tex[name];
-    if (!t) { t = tex[name] = { state: 'loading', gl: null }; const src = `assets/tex/${name}.js`; R.script(src).catch(() => { t.state = 'failed'; R.onError && R.onError(`${lost(src)} 단색으로 표시합니다.`); }); }
+    if (!t) { t = tex[name] = { state: 'loading', gl: null }; const src = `assets/tex/${name}.js`; R.script(src).catch(() => { t.state = 'failed'; R.onError && R.onError(`${lost(src)} ${S.T('단색으로 표시합니다.', 'Showing a plain color instead.')}`); }); }
     t.used = performance.now();
     return t.gl;
   };
@@ -50,10 +50,10 @@
       ship: [L.shipVS, L.shipFS], shadow: [L.shadowVS, L.shadowFS], plume: [L.plumeVS, L.plumeFS], rock: [L.rockVS, L.rockFS], cube: [L.full, L.cube], copy: [L.full, L.copy], soft: [L.full, L.soft], down: [L.full, L.down], upsample: [L.full, L.upsample], final: [L.full, L.final],
     };
     P = {}; const names = Object.keys(list);
-    for (let i = 0; i < names.length; i++) { step(`그래픽 준비 ${i + 1}/${names.length}`, i / names.length); await yieldNow(); P[names[i]] = G.program(names[i], ...list[names[i]]); }
-    step('지형과 구름 무늬 생성', 1); await yieldNow();
+    for (let i = 0; i < names.length; i++) { step(`${S.T('그래픽 준비', 'Preparing graphics')} ${i + 1}/${names.length}`, i / names.length); await yieldNow(); P[names[i]] = G.program(names[i], ...list[names[i]]); }
+    step(S.T('지형과 구름 무늬 생성', 'Generating terrain and clouds'), 1); await yieldNow();
     noise = G.noise3d(64); maps = []; galaxyMap(0);
-    step('우주선 조립', 1); await yieldNow();
+    step(S.T('우주선 조립', 'Assembling the ship'), 1); await yieldNow();
     const M = (m) => ({ v: G.vao(m.v, [[0, 3, gl.FLOAT, false, 36, 0], [1, 3, gl.FLOAT, false, 36, 12], [2, 3, gl.FLOAT, false, 36, 24]], m.i), n: m.i.length });
     mesh = {}; for (const k of ['hull', 'ring', 'cabin', 'stick', 'lever', 'plume', 'rock']) mesh[k] = M(S.Model[k]());
     shadow = { w: 2048, h: 2048, f: gl.createFramebuffer(), tex: gl.createTexture() };

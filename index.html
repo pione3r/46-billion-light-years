@@ -29,6 +29,7 @@
 <div id="toast" role="status"></div>
 
 <div id="title" class="screen">
+  <a id="swap" class="plain" href="en/" hreflang="en" lang="en">English</a>
   <div class="head"><h1>462억 광년</h1><p>지구에서 관측할 수 있는 우주의 끝까지 거리입니다. 탐사선 한끝호를 몰고 직접 가 보세요.</p></div>
   <div class="foot"><div class="go"><button id="go" type="button" disabled>준비 중</button><button id="resume" type="button" class="plain" hidden>지난 자리에서 이어서 비행</button></div><p id="load"></p></div>
 </div>
@@ -40,6 +41,7 @@
   <div class="two">
     <section><h3>조작</h3><dl id="keys"></dl></section>
     <section><h3>설정</h3>
+      <label>언어 / Language<select id="lang"><option value="ko">한국어</option><option value="en">English</option></select></label>
       <label>소리 크기<input id="vol" type="range" min="0" max="1" step="0.05"></label>
       <label>화질<select id="qual"><option value="auto">자동</option><option value="1">높음</option><option value="0.72">보통</option><option value="0.5">낮음</option></select></label>
       <label class="check"><input id="inv" type="checkbox">위아래 조종 반대로</label>
@@ -56,6 +58,7 @@
 
 <div id="fail" class="screen" hidden><h1>우주를 그리지 못했습니다</h1><p></p></div>
 
+<script src="js/lang.js"></script>
 <script src="js/universe.js"></script>
 <script src="js/flight.js"></script>
 <script src="js/places.js"></script>
