@@ -25,3 +25,14 @@ test('한국어 문서와 영어 문서의 구조가 같다', () => {
   assert.deepEqual(shape(en), shape(ko));
   assert.ok(!hangul.test(en.slice(en.indexOf('<body>')).replace('>한국어</a>', '').replace('언어 / Language', '').replace('>한국어</option>', '')));
 });
+
+test('검색과 링크 미리보기 정보가 두 문서에서 맞고, 가리키는 그림이 있다', () => {
+  const ko = read('index.html'), en = read('en/index.html');
+  const url = (html, re) => re.exec(html)[1], links = (html) => [...html.matchAll(/hreflang="([\w-]+)" href="(https[^"]+)"/g)].map((m) => m.slice(1).join(' '));
+  assert.deepEqual(links(en), links(ko)); assert.equal(links(ko).length, 3);
+  for (const html of [ko, en]) {
+    const canon = url(html, /rel="canonical" href="([^"]+)"/), ld = JSON.parse(url(html, /ld\+json">([\s\S]*?)<\/script>/));
+    assert.equal(url(html, /og:url" content="([^"]+)"/), canon); assert.equal(ld.url, canon); assert.ok(read('sitemap.xml').includes(`<loc>${canon}</loc>`));
+    for (const img of [url(html, /og:image" content="([^"]+)"/), ...ld.screenshot]) read(img.replace('https://pione3r.github.io/46-billion-light-years/', ''));
+  }
+});
